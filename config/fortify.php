@@ -147,7 +147,10 @@ return [
         // Features::registration(),   // Disabled: SCIT users are created by admin only
         Features::resetPasswords(),
         Features::emailVerification(),
-        // Features::twoFactorAuthentication([...]),   // Disabled for diploma demo (Sprint 0.9)
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => true,
+        ]),
     ],
 
 ];

@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, BookText, CalendarRange, FolderGit2, GraduationCap, LayoutGrid, ListChecks, Shield, UserCog, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,7 +14,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavItem, SharedData } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
@@ -22,6 +22,17 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+];
+
+const adminNavItems: NavItem[] = [
+    { title: 'Admin Home', href: '/admin', icon: Shield },
+    { title: 'Programmes', href: '/admin/programmes', icon: GraduationCap },
+    { title: 'Semesters', href: '/admin/semesters', icon: CalendarRange },
+    { title: 'Units', href: '/admin/units', icon: BookText },
+    { title: 'Users', href: '/admin/users', icon: UserCog },
+    { title: 'Students', href: '/admin/students', icon: Users },
+    { title: 'Unit Offerings', href: '/admin/unit-offerings', icon: BookOpen },
+    { title: 'Enrollments', href: '/admin/enrollments', icon: ListChecks },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -38,6 +49,9 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<SharedData>().props;
+    const isAdmin = auth.user?.roles?.includes('admin') ?? false;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -54,6 +68,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {isAdmin && <NavMain items={adminNavItems} label="Administration" />}
             </SidebarContent>
 
             <SidebarFooter>
