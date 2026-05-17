@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Enrollment;
+use App\Models\Mark;
 use App\Models\Programme;
 use App\Models\Semester;
 use App\Models\Student;
@@ -25,6 +26,31 @@ class DemoDataSeeder extends Seeder
         $students = $this->seedStudents($programmes);
         $offerings = $this->seedOfferings($units, $semesters['active'], $lecturers);
         $this->seedEnrollments($students, $offerings, $programmes);
+        $this->seedMarks($offerings);
+    }
+
+    /**
+     * Seed full mark sets for the first 2 of 10 offerings so demos show realistic
+     * data; the remaining 8 stay empty for live entry during walkthroughs.
+     *
+     * @param  array<int, UnitOffering>  $offerings
+     */
+    private function seedMarks(array $offerings): void
+    {
+        $sample = array_slice($offerings, 0, 2);
+        foreach ($sample as $offering) {
+            foreach ($offering->enrollments as $enrollment) {
+                foreach (Mark::ASSESSMENTS as $type => $max) {
+                    Mark::create([
+                        'enrollment_id' => $enrollment->id,
+                        'assessment_type' => $type,
+                        'score' => round(mt_rand(0, $max * 100) / 100, 2),
+                        'max_score' => $max,
+                        'entered_by' => $offering->lecturer_id,
+                    ]);
+                }
+            }
+        }
     }
 
     /** @return array{dit: Programme, bscc: Programme} */

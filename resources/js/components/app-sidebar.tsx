@@ -46,6 +46,10 @@ const adminNavItems: NavItem[] = [
     { title: 'Enrollments', href: '/admin/enrollments', icon: ListChecks },
 ];
 
+const lecturerNavItems: NavItem[] = [
+    { title: 'My Teaching', href: '/teaching', icon: BookOpen },
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -62,6 +66,7 @@ const footerNavItems: NavItem[] = [
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const isAdmin = auth.user?.roles?.includes('admin') ?? false;
+    const isLecturer = auth.user?.roles?.includes('lecturer') ?? false;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -79,6 +84,9 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {isLecturer && (
+                    <NavMain items={lecturerNavItems} label="Teaching" />
+                )}
                 {isAdmin && (
                     <NavMain items={adminNavItems} label="Administration" />
                 )}

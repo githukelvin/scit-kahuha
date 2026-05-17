@@ -12,11 +12,15 @@ class SemesterFactory extends Factory
 {
     protected $model = Semester::class;
 
+    /** Monotonic counter for guaranteed-unique (name, academic_year) tuples. */
+    private static int $counter = 0;
+
     public function definition(): array
     {
-        $year = $this->faker->numberBetween(1, 4);
-        $sem = $this->faker->numberBetween(1, 2);
-        $academicYearStart = 2024 + $this->faker->numberBetween(0, 3);
+        $i = self::$counter++;
+        $year = ($i % 4) + 1;                 // 1..4
+        $sem = (intdiv($i, 4) % 2) + 1;       // 1..2
+        $academicYearStart = 2024 + (intdiv($i, 8) % 50);
 
         return [
             'name' => "Y{$year}S{$sem}",
