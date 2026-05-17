@@ -20,6 +20,14 @@ export default function AuthSimpleLayout({
                             <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
                                 <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
                             </div>
+                            <div className="text-center">
+                                <p className="text-sm font-semibold tracking-tight">
+                                    SCIT RMS
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Technical University of Kenya
+                                </p>
+                            </div>
                             <span className="sr-only">{title}</span>
                         </Link>
 
