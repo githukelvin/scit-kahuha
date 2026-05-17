@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\ProgrammeController;
+use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\UnitController;
+use App\Http\Controllers\Admin\UnitOfferingController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'role:admin'])
@@ -8,12 +15,12 @@ Route::middleware(['auth', 'verified', 'role:admin'])
     ->group(function () {
         Route::inertia('/', 'admin/dashboard')->name('dashboard');
 
-        // Sprint 1 entity CRUDs will be wired here:
-        // Route::resource('programmes', Admin\ProgrammeController::class);
-        // Route::resource('semesters', Admin\SemesterController::class);
-        // Route::resource('units', Admin\UnitController::class);
-        // Route::resource('users', Admin\UserController::class);
-        // Route::resource('students', Admin\StudentController::class);
-        // Route::resource('unit-offerings', Admin\UnitOfferingController::class);
-        // Route::resource('enrollments', Admin\EnrollmentController::class);
+        $only = ['index', 'store', 'update', 'destroy'];
+        Route::resource('programmes', ProgrammeController::class)->only($only);
+        Route::resource('semesters', SemesterController::class)->only($only);
+        Route::resource('units', UnitController::class)->only($only);
+        Route::resource('users', UserController::class)->only($only);
+        Route::resource('students', StudentController::class)->only($only);
+        Route::resource('unit-offerings', UnitOfferingController::class)->only($only);
+        Route::resource('enrollments', EnrollmentController::class)->only($only);
     });
