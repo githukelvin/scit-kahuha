@@ -1,10 +1,20 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Lock, Send, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import Heading from '@/components/heading';
+import { countInvalidCells, MarkGrid } from '@/components/mark-grid';
+import type { MarkGridState } from '@/components/mark-grid';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import {
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbPage,
+    BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,81 +25,20 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import type { BreadcrumbItem } from '@/types';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Teaching', href: '/teaching' },
-    { title: 'Marks', href: '#' },
-];
-
-type AssessmentType = 'cat1' | 'cat2' | 'assignment' | 'lab' | 'exam';
-
-type Enrollment = {
-    id: number;
-    student_id: number;
-    student?: {
-        id: number;
-        reg_no: string;
-        user?: { id: number; name: string };
-    };
-};
-
-type MarkRow = {
-    enrollment_id: number;
-    assessment_type: AssessmentType;
-    score: string | null;
-    max_score: number;
-};
-
-type Offering = {
-    id: number;
-    status: string;
-    unit?: { code: string; name: string };
-    semester?: { name: string; academic_year: string };
-};
+import { ASSESSMENT_ORDER } from '@/types/marks';
+import type {
+    AssessmentType,
+    MarkEnrollment,
+    MarkOffering,
+    MarkRow,
+    MarkSavePayload,
+} from '@/types/marks';
 
 type Props = {
-    offering: Offering;
-    enrollments: Enrollment[];
+    offering: MarkOffering;
+    enrollments: MarkEnrollment[];
     marks: MarkRow[];
     assessments: Record<AssessmentType, number>;
-};
-
-function gradeFor(total: number): string {
-    if (total >= 70) {
-        return 'A';
-    }
-
-    if (total >= 60) {
-        return 'B';
-    }
-
-    if (total >= 50) {
-        return 'C';
-    }
-
-    if (total >= 40) {
-        return 'D';
-    }
-
-    return 'F';
-}
-
-const ORDER: AssessmentType[] = ['cat1', 'cat2', 'assignment', 'lab', 'exam'];
-const LABEL: Record<AssessmentType, string> = {
-    cat1: 'CAT 1',
-    cat2: 'CAT 2',
-    assignment: 'Asgn',
-    lab: 'Lab',
-    exam: 'Exam',
 };
 
 export default function MarksPage({
@@ -100,11 +49,8 @@ export default function MarksPage({
 }: Props) {
     const isLocked = offering.status !== 'open';
 
-    // Local state: { [enrollment_id]: { cat1, cat2, … } }
-    const [grid, setGrid] = useState<
-        Record<number, Partial<Record<AssessmentType, string>>>
-    >(() => {
-        const map: Record<number, Partial<Record<AssessmentType, string>>> = {};
+    const [grid, setGrid] = useState<MarkGridState>(() => {
+        const map: MarkGridState = {};
 
         for (const e of enrollments) {
             map[e.id] = {};
@@ -122,21 +68,9 @@ export default function MarksPage({
     const [importOpen, setImportOpen] = useState(false);
     const [importing, setImporting] = useState(false);
 
-    const totals = useMemo(() => {
-        const t: Record<number, number> = {};
+    const invalidCount = countInvalidCells(enrollments, grid, assessments);
 
-        for (const e of enrollments) {
-            t[e.id] = ORDER.reduce((sum, type) => {
-                const v = grid[e.id]?.[type];
-
-                return sum + (v ? Number(v) || 0 : 0);
-            }, 0);
-        }
-
-        return t;
-    }, [grid, enrollments]);
-
-    function updateCell(
+    function onCellChange(
         enrollmentId: number,
         type: AssessmentType,
         value: string,
@@ -147,19 +81,11 @@ export default function MarksPage({
         }));
     }
 
-    function onSave() {
-        const payload: {
-            marks: Array<{
-                enrollment_id: number;
-                assessment_type: AssessmentType;
-                score: number | null;
-            }>;
-        } = {
-            marks: [],
-        };
+    function collect(): MarkSavePayload {
+        const payload: MarkSavePayload = { marks: [] };
 
         for (const enrollmentId of Object.keys(grid).map(Number)) {
-            for (const type of ORDER) {
+            for (const type of ASSESSMENT_ORDER) {
                 const v = grid[enrollmentId]?.[type];
                 payload.marks.push({
                     enrollment_id: enrollmentId,
@@ -169,7 +95,11 @@ export default function MarksPage({
             }
         }
 
-        router.post(`/teaching/${offering.id}/marks`, payload, {
+        return payload;
+    }
+
+    function onSave() {
+        router.post(`/teaching/${offering.id}/marks`, collect(), {
             preserveScroll: true,
         });
     }
@@ -207,6 +137,22 @@ export default function MarksPage({
         <>
             <Head title={`Marks — ${offering.unit?.code ?? ''}`} />
             <div className="space-y-4 px-4 py-6">
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink asChild>
+                                <Link href="/teaching">Teaching</Link>
+                            </BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator />
+                        <BreadcrumbItem>
+                            <BreadcrumbPage>
+                                {offering.unit?.code ?? 'Marks'}
+                            </BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
+
                 <div className="flex items-end justify-between gap-4">
                     <Heading
                         title={`${offering.unit?.code} — ${offering.unit?.name}`}
@@ -233,80 +179,20 @@ export default function MarksPage({
                     </Alert>
                 )}
 
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Reg No</TableHead>
-                                <TableHead>Name</TableHead>
-                                {ORDER.map((t) => (
-                                    <TableHead key={t} className="text-right">
-                                        {LABEL[t]} /{assessments[t]}
-                                    </TableHead>
-                                ))}
-                                <TableHead className="text-right">
-                                    Total
-                                </TableHead>
-                                <TableHead>Grade</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {enrollments.map((e) => {
-                                const total = totals[e.id] ?? 0;
+                <MarkGrid
+                    enrollments={enrollments}
+                    marks={grid}
+                    onCellChange={onCellChange}
+                    assessments={assessments}
+                    readOnly={isLocked}
+                />
 
-                                return (
-                                    <TableRow key={e.id}>
-                                        <TableCell className="font-mono text-xs">
-                                            {e.student?.reg_no}
-                                        </TableCell>
-                                        <TableCell>
-                                            {e.student?.user?.name}
-                                        </TableCell>
-                                        {ORDER.map((t) => (
-                                            <TableCell
-                                                key={t}
-                                                className="p-1 text-right"
-                                            >
-                                                {isLocked ? (
-                                                    <span>
-                                                        {grid[e.id]?.[t] ?? '—'}
-                                                    </span>
-                                                ) : (
-                                                    <Input
-                                                        type="number"
-                                                        min={0}
-                                                        max={assessments[t]}
-                                                        step="0.5"
-                                                        className="h-8 w-20 text-right"
-                                                        value={
-                                                            grid[e.id]?.[t] ??
-                                                            ''
-                                                        }
-                                                        onChange={(ev) =>
-                                                            updateCell(
-                                                                e.id,
-                                                                t,
-                                                                ev.target.value,
-                                                            )
-                                                        }
-                                                    />
-                                                )}
-                                            </TableCell>
-                                        ))}
-                                        <TableCell className="text-right font-medium">
-                                            {total.toFixed(1)}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge variant="outline">
-                                                {gradeFor(total)}
-                                            </Badge>
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })}
-                        </TableBody>
-                    </Table>
-                </div>
+                {invalidCount > 0 && !isLocked && (
+                    <p className="text-sm text-red-600">
+                        {invalidCount} cell(s) exceed the maximum allowed value.
+                        Save and Submit are disabled until fixed.
+                    </p>
+                )}
 
                 {!isLocked && (
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -316,8 +202,14 @@ export default function MarksPage({
                         >
                             <Upload className="size-4" /> Import CSV
                         </Button>
-                        <Button onClick={onSave}>Save draft</Button>
-                        <Button variant="default" onClick={onSubmit}>
+                        <Button onClick={onSave} disabled={invalidCount > 0}>
+                            Save draft
+                        </Button>
+                        <Button
+                            variant="default"
+                            onClick={onSubmit}
+                            disabled={invalidCount > 0}
+                        >
                             <Send className="size-4" /> Submit for approval
                         </Button>
                     </div>
@@ -365,5 +257,3 @@ export default function MarksPage({
         </>
     );
 }
-
-MarksPage.layout = { breadcrumbs };

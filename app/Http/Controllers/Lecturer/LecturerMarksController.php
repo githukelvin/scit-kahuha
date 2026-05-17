@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\UnitOffering;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -73,14 +74,28 @@ class LecturerMarksController extends Controller
         $this->authorizeEdit($offering);
 
         $import = new MarksImport($offering, auth()->id());
-        Excel::import($import, $request->file('file'));
+
+        try {
+            Excel::import($import, $request->file('file'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('toast', [
+                'type' => 'error',
+                'message' => 'Could not read the uploaded file. Please check the format and try again.',
+            ]);
+        }
 
         $msg = "{$import->importedCount} row(s) imported";
         if (count($import->errors) > 0) {
             $msg .= '; '.count($import->errors).' row(s) skipped';
         }
 
-        return back()->with('toast', ['type' => count($import->errors) > 0 ? 'warning' : 'success', 'message' => $msg]);
+        return back()->with('toast', [
+            'type' => count($import->errors) > 0 ? 'warning' : 'success',
+            'message' => $msg,
+            'details' => $import->errors,
+        ]);
     }
 
     public function submit(UnitOffering $offering): RedirectResponse
@@ -94,14 +109,11 @@ class LecturerMarksController extends Controller
 
     private function authorizeView(UnitOffering $offering): void
     {
-        abort_unless($offering->lecturer_id === auth()->id(), 403);
+        Gate::authorize('view', $offering);
     }
 
     private function authorizeEdit(UnitOffering $offering): void
     {
-        abort_unless(
-            $offering->lecturer_id === auth()->id() && $offering->status === 'open',
-            403,
-        );
+        Gate::authorize('actOn', $offering);
     }
 }

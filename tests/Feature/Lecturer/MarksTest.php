@@ -203,4 +203,43 @@ class MarksTest extends TestCase
             ->post("/teaching/{$offering->id}/submit")
             ->assertForbidden();
     }
+
+    public function test_lecturer_can_view_own_marks_page_renders(): void
+    {
+        $lecturer = $this->lecturer();
+        $offering = $this->offering($lecturer, 2);
+
+        $this->actingAs($lecturer)
+            ->get("/teaching/{$offering->id}/marks")
+            ->assertOk();
+    }
+
+    public function test_submitted_marks_page_still_renders_for_owner(): void
+    {
+        $lecturer = $this->lecturer();
+        $offering = $this->offering($lecturer, 2, status: 'submitted');
+
+        // Read access is still allowed (view), even though edits are blocked
+        $this->actingAs($lecturer)
+            ->get("/teaching/{$offering->id}/marks")
+            ->assertOk();
+    }
+
+    public function test_import_handles_corrupt_file_with_friendly_toast(): void
+    {
+        $lecturer = $this->lecturer();
+        $offering = $this->offering($lecturer, 1);
+
+        // Plain text that looks nothing like CSV/XLSX
+        $file = UploadedFile::fake()->createWithContent('garbage.csv', "\x00\x01\x02 not a csv \xFF\xFE\n");
+
+        $response = $this->actingAs($lecturer)
+            ->post("/teaching/{$offering->id}/marks/import", ['file' => $file]);
+
+        $response->assertRedirect();
+        // Should not have 500-ed; should have flashed a toast (success or error type)
+        $toast = $response->getSession()->get('toast');
+        $this->assertIsArray($toast);
+        $this->assertContains($toast['type'], ['error', 'warning', 'success']);
+    }
 }

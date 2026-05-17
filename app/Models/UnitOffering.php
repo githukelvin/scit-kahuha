@@ -17,6 +17,21 @@ class UnitOffering extends Model
 
     public const STATUSES = ['open', 'submitted', 'approved', 'published'];
 
+    public function isOpen(): bool
+    {
+        return $this->status === 'open';
+    }
+
+    public function isSubmitted(): bool
+    {
+        return $this->status === 'submitted';
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->status !== 'open';
+    }
+
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
