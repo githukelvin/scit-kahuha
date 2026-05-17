@@ -1,5 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, BookText, CalendarRange, FolderGit2, GraduationCap, LayoutGrid, ListChecks, Shield, UserCog, Users } from 'lucide-react';
+import {
+    BookOpen,
+    BookText,
+    CalendarRange,
+    FolderGit2,
+    GraduationCap,
+    LayoutGrid,
+    ListChecks,
+    Shield,
+    UserCog,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -68,7 +79,9 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-                {isAdmin && <NavMain items={adminNavItems} label="Administration" />}
+                {isAdmin && (
+                    <NavMain items={adminNavItems} label="Administration" />
+                )}
             </SidebarContent>
 
             <SidebarFooter>

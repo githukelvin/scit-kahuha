@@ -1,8 +1,4 @@
-import { useState } from 'react';
 import {
-    type ColumnDef,
-    type ColumnFiltersState,
-    type SortingState,
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
@@ -10,6 +6,12 @@ import {
     getSortedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
+import type {
+    ColumnDef,
+    ColumnFiltersState,
+    SortingState,
+} from '@tanstack/react-table';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -55,8 +57,16 @@ export function DataTable<TData, TValue>({
             {searchKey && (
                 <Input
                     placeholder={searchPlaceholder ?? `Search by ${searchKey}…`}
-                    value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ''}
-                    onChange={(e) => table.getColumn(searchKey)?.setFilterValue(e.target.value)}
+                    value={
+                        (table
+                            .getColumn(searchKey)
+                            ?.getFilterValue() as string) ?? ''
+                    }
+                    onChange={(e) =>
+                        table
+                            .getColumn(searchKey)
+                            ?.setFilterValue(e.target.value)
+                    }
                     className="max-w-sm"
                 />
             )}
@@ -70,7 +80,11 @@ export function DataTable<TData, TValue>({
                                     <TableHead key={header.id}>
                                         {header.isPlaceholder
                                             ? null
-                                            : flexRender(header.column.columnDef.header, header.getContext())}
+                                            : flexRender(
+                                                  header.column.columnDef
+                                                      .header,
+                                                  header.getContext(),
+                                              )}
                                     </TableHead>
                                 ))}
                             </TableRow>
@@ -82,14 +96,20 @@ export function DataTable<TData, TValue>({
                                 <TableRow key={row.id}>
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            {flexRender(
+                                                cell.column.columnDef.cell,
+                                                cell.getContext(),
+                                            )}
                                         </TableCell>
                                     ))}
                                 </TableRow>
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                                <TableCell
+                                    colSpan={columns.length}
+                                    className="h-24 text-center text-muted-foreground"
+                                >
                                     No results.
                                 </TableCell>
                             </TableRow>
@@ -100,7 +120,8 @@ export function DataTable<TData, TValue>({
 
             <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>
-                    {table.getFilteredRowModel().rows.length} of {data.length} row(s)
+                    {table.getFilteredRowModel().rows.length} of {data.length}{' '}
+                    row(s)
                 </span>
                 <div className="space-x-2">
                     <Button
