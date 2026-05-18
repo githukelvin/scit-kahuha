@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\ResultsPublished;
 use App\Models\Enrollment;
 use App\Models\Mark;
 use App\Models\Result;
@@ -43,11 +44,11 @@ class ResultComputer
      */
     public function publish(UnitOffering $offering, ?int $approvedBy = null): Collection
     {
-        return DB::transaction(function () use ($offering, $approvedBy) {
-            $results = $this->compute($offering);
+        $results = DB::transaction(function () use ($offering, $approvedBy) {
+            $computed = $this->compute($offering);
             $now = now();
 
-            foreach ($results as $r) {
+            foreach ($computed as $r) {
                 Result::updateOrCreate(
                     ['enrollment_id' => $r->enrollment_id],
                     [
@@ -68,5 +69,11 @@ class ResultComputer
 
             return Result::whereIn('enrollment_id', $offering->enrollments->pluck('id'))->get();
         });
+
+        // Fire ResultsPublished AFTER the transaction commits so listeners
+        // see the persisted state. Sprint 5 listeners send email + SMS + db.
+        ResultsPublished::dispatch($offering->fresh());
+
+        return $results;
     }
 }

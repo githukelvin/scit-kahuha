@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Bell,
     BookOpen,
     BookText,
     CalendarRange,
@@ -45,6 +46,7 @@ const adminNavItems: NavItem[] = [
     { title: 'Students', href: '/admin/students', icon: Users },
     { title: 'Unit Offerings', href: '/admin/unit-offerings', icon: BookOpen },
     { title: 'Enrollments', href: '/admin/enrollments', icon: ListChecks },
+    { title: 'Notifications', href: '/admin/notifications', icon: Bell },
 ];
 
 const lecturerNavItems: NavItem[] = [

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Events\ResultsPublished;
 use App\Models\Enrollment;
 use App\Models\Mark;
 use App\Models\Programme;
@@ -12,6 +13,7 @@ use App\Models\UnitOffering;
 use App\Models\User;
 use App\Services\ResultComputer;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 
 class DemoDataSeeder extends Seeder
@@ -59,6 +61,11 @@ class DemoDataSeeder extends Seeder
      */
     private function seedPublishedResults(array $offerings): void
     {
+        // Suppress the ResultsPublished event during seeding so we don't
+        // dispatch ~30 notification jobs on every `migrate:fresh --seed`.
+        // The event remains active during real director approval flows.
+        Event::fake([ResultsPublished::class]);
+
         $computer = new ResultComputer;
         foreach ($this->selectDemoOfferings($offerings) as $offering) {
             $computer->publish($offering->fresh(), approvedBy: null);
@@ -175,6 +182,7 @@ class DemoDataSeeder extends Seeder
             $u = User::create([
                 'name' => "Lecturer {$i}",
                 'email' => "lecturer{$i}@scit.tukenya.ac.ke",
+                'phone' => '+25471000000'.$i,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]);
@@ -190,6 +198,7 @@ class DemoDataSeeder extends Seeder
         $u = User::create([
             'name' => 'Admin User',
             'email' => 'admin@scit.tukenya.ac.ke',
+            'phone' => '+254710000099',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
@@ -203,6 +212,7 @@ class DemoDataSeeder extends Seeder
         $u = User::create([
             'name' => 'School Director',
             'email' => 'director@scit.tukenya.ac.ke',
+            'phone' => '+254710000098',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
@@ -225,6 +235,7 @@ class DemoDataSeeder extends Seeder
                 $user = User::create([
                     'name' => "Student {$key}{$i}",
                     'email' => "{$key}.student{$i}@scit.tukenya.ac.ke",
+                    'phone' => '+254700'.str_pad((string) $regCounter, 5, '0', STR_PAD_LEFT),
                     'password' => Hash::make('password'),
                     'email_verified_at' => now(),
                 ]);

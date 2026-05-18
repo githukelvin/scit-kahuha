@@ -22,9 +22,9 @@ class MigrationRollbackTest extends TestCase
         $this->assertTrue(Schema::hasTable('semesters'));
         $this->assertTrue(Schema::hasTable('programmes'));
 
-        // Roll back the 9 domain migrations (6 from Sprint 1 Phase 2 + marks
-        // from Sprint 2 + rejection_reason + results from Sprint 3).
-        Artisan::call('migrate:rollback', ['--step' => 9]);
+        // Roll back the 11 most recent migrations: 9 domain (Sprints 1-3) +
+        // notifications table + phone-on-users (Sprint 5).
+        Artisan::call('migrate:rollback', ['--step' => 11]);
 
         $this->assertFalse(Schema::hasTable('results'));
         $this->assertFalse(Schema::hasTable('marks'));

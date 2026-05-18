@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\NotificationsController;
 use App\Http\Controllers\Admin\ProgrammeController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\StudentController;
@@ -23,4 +24,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::resource('students', StudentController::class)->only($only);
         Route::resource('unit-offerings', UnitOfferingController::class)->only($only);
         Route::resource('enrollments', EnrollmentController::class)->only($only);
+
+        Route::get('notifications', [NotificationsController::class, 'index'])
+            ->name('notifications.index');
     });
