@@ -55,6 +55,10 @@ const directorNavItems: NavItem[] = [
     { title: 'Approvals', href: '/approvals', icon: ClipboardCheck },
 ];
 
+const studentNavItems: NavItem[] = [
+    { title: 'My Results', href: '/my/results', icon: GraduationCap },
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -73,6 +77,7 @@ export function AppSidebar() {
     const isAdmin = auth.user?.roles?.includes('admin') ?? false;
     const isLecturer = auth.user?.roles?.includes('lecturer') ?? false;
     const isDirector = auth.user?.roles?.includes('director') ?? false;
+    const isStudent = auth.user?.roles?.includes('student') ?? false;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -90,6 +95,9 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {isStudent && (
+                    <NavMain items={studentNavItems} label="Studies" />
+                )}
                 {isLecturer && (
                     <NavMain items={lecturerNavItems} label="Teaching" />
                 )}
