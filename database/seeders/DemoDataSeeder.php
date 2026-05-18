@@ -32,7 +32,27 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * Take the same first 2 offerings that have marks and publish them via
+     * Pick one offering from each programme (DIT + BSCC) for the "fully demoed"
+     * set. Both seedMarks and seedPublishedResults use the same selection so
+     * that demo students from BOTH programmes have render-ready data in
+     * Sprint 4. Without this, only one programme's students would see results.
+     *
+     * @param  array<int, UnitOffering>  $offerings
+     * @return array<int, UnitOffering>
+     */
+    private function selectDemoOfferings(array $offerings): array
+    {
+        $byProgramme = [];
+        foreach ($offerings as $offering) {
+            $code = $offering->unit->programme->code;
+            $byProgramme[$code] ??= $offering;
+        }
+
+        return array_values($byProgramme);
+    }
+
+    /**
+     * Take the offerings selected for the demo set and publish them via
      * ResultComputer so Sprint 4 has render-ready data on `migrate:fresh --seed`.
      *
      * @param  array<int, UnitOffering>  $offerings
@@ -40,20 +60,20 @@ class DemoDataSeeder extends Seeder
     private function seedPublishedResults(array $offerings): void
     {
         $computer = new ResultComputer;
-        foreach (array_slice($offerings, 0, 2) as $offering) {
+        foreach ($this->selectDemoOfferings($offerings) as $offering) {
             $computer->publish($offering->fresh(), approvedBy: null);
         }
     }
 
     /**
-     * Seed full mark sets for the first 2 of 10 offerings so demos show realistic
-     * data; the remaining 8 stay empty for live entry during walkthroughs.
+     * Seed full mark sets for one offering per programme so the demo set has
+     * realistic data ready for the director-approval walkthrough.
      *
      * @param  array<int, UnitOffering>  $offerings
      */
     private function seedMarks(array $offerings): void
     {
-        $sample = array_slice($offerings, 0, 2);
+        $sample = $this->selectDemoOfferings($offerings);
         foreach ($sample as $offering) {
             foreach ($offering->enrollments as $enrollment) {
                 foreach (Mark::ASSESSMENTS as $type => $max) {
