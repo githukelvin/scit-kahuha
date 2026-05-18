@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\Unit;
 use App\Models\UnitOffering;
 use App\Models\User;
+use App\Services\ResultComputer;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -27,6 +28,21 @@ class DemoDataSeeder extends Seeder
         $offerings = $this->seedOfferings($units, $semesters['active'], $lecturers);
         $this->seedEnrollments($students, $offerings, $programmes);
         $this->seedMarks($offerings);
+        $this->seedPublishedResults($offerings);
+    }
+
+    /**
+     * Take the same first 2 offerings that have marks and publish them via
+     * ResultComputer so Sprint 4 has render-ready data on `migrate:fresh --seed`.
+     *
+     * @param  array<int, UnitOffering>  $offerings
+     */
+    private function seedPublishedResults(array $offerings): void
+    {
+        $computer = new ResultComputer;
+        foreach (array_slice($offerings, 0, 2) as $offering) {
+            $computer->publish($offering->fresh(), approvedBy: null);
+        }
     }
 
     /**

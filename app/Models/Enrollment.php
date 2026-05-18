@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enrollment extends Model
 {
@@ -30,6 +31,11 @@ class Enrollment extends Model
     public function marks(): HasMany
     {
         return $this->hasMany(Mark::class);
+    }
+
+    public function result(): HasOne
+    {
+        return $this->hasOne(Result::class);
     }
 
     /** Sum of all entered scores on this enrollment (0..100). */

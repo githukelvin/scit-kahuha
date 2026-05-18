@@ -3,6 +3,7 @@ import {
     BookOpen,
     BookText,
     CalendarRange,
+    ClipboardCheck,
     FolderGit2,
     GraduationCap,
     LayoutGrid,
@@ -50,6 +51,10 @@ const lecturerNavItems: NavItem[] = [
     { title: 'My Teaching', href: '/teaching', icon: BookOpen },
 ];
 
+const directorNavItems: NavItem[] = [
+    { title: 'Approvals', href: '/approvals', icon: ClipboardCheck },
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -67,6 +72,7 @@ export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const isAdmin = auth.user?.roles?.includes('admin') ?? false;
     const isLecturer = auth.user?.roles?.includes('lecturer') ?? false;
+    const isDirector = auth.user?.roles?.includes('director') ?? false;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -86,6 +92,9 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
                 {isLecturer && (
                     <NavMain items={lecturerNavItems} label="Teaching" />
+                )}
+                {isDirector && (
+                    <NavMain items={directorNavItems} label="Approvals" />
                 )}
                 {isAdmin && (
                     <NavMain items={adminNavItems} label="Administration" />

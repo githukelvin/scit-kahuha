@@ -20,6 +20,7 @@ export type MarkRow = {
 export type MarkOffering = {
     id: number;
     status: string;
+    rejection_reason?: string | null;
     unit?: { code: string; name: string };
     semester?: { name: string; academic_year: string };
 };

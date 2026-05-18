@@ -169,6 +169,15 @@ export default function MarksPage({
                     </div>
                 </div>
 
+                {!isLocked && offering.rejection_reason && (
+                    <Alert variant="destructive">
+                        <AlertDescription>
+                            <strong>Director rejected this submission.</strong>{' '}
+                            Reason: {offering.rejection_reason}
+                        </AlertDescription>
+                    </Alert>
+                )}
+
                 {isLocked && (
                     <Alert>
                         <AlertDescription>

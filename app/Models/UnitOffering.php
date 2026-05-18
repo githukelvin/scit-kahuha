@@ -13,7 +13,7 @@ class UnitOffering extends Model
     /** @use HasFactory<UnitOfferingFactory> */
     use HasFactory;
 
-    protected $fillable = ['unit_id', 'semester_id', 'lecturer_id', 'status'];
+    protected $fillable = ['unit_id', 'semester_id', 'lecturer_id', 'status', 'rejection_reason'];
 
     public const STATUSES = ['open', 'submitted', 'approved', 'published'];
 
@@ -30,6 +30,11 @@ class UnitOffering extends Model
     public function isLocked(): bool
     {
         return $this->status !== 'open';
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published';
     }
 
     public function unit(): BelongsTo

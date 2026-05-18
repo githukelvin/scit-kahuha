@@ -102,7 +102,10 @@ class LecturerMarksController extends Controller
     {
         $this->authorizeEdit($offering);
 
-        $offering->update(['status' => 'submitted']);
+        $offering->update([
+            'status' => 'submitted',
+            'rejection_reason' => null,
+        ]);
 
         return back()->with('toast', ['type' => 'success', 'message' => 'Submitted for approval.']);
     }

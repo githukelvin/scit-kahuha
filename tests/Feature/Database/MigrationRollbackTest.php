@@ -13,6 +13,7 @@ class MigrationRollbackTest extends TestCase
         // Start from a known-clean state.
         Artisan::call('migrate:fresh');
 
+        $this->assertTrue(Schema::hasTable('results'));
         $this->assertTrue(Schema::hasTable('marks'));
         $this->assertTrue(Schema::hasTable('enrollments'));
         $this->assertTrue(Schema::hasTable('unit_offerings'));
@@ -21,9 +22,11 @@ class MigrationRollbackTest extends TestCase
         $this->assertTrue(Schema::hasTable('semesters'));
         $this->assertTrue(Schema::hasTable('programmes'));
 
-        // Roll back the 7 domain migrations (6 from Sprint 1 Phase 2 + marks from Sprint 2).
-        Artisan::call('migrate:rollback', ['--step' => 7]);
+        // Roll back the 9 domain migrations (6 from Sprint 1 Phase 2 + marks
+        // from Sprint 2 + rejection_reason + results from Sprint 3).
+        Artisan::call('migrate:rollback', ['--step' => 9]);
 
+        $this->assertFalse(Schema::hasTable('results'));
         $this->assertFalse(Schema::hasTable('marks'));
         $this->assertFalse(Schema::hasTable('enrollments'));
         $this->assertFalse(Schema::hasTable('unit_offerings'));
