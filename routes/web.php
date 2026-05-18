@@ -13,3 +13,4 @@ require __DIR__.'/admin.php';
 require __DIR__.'/teaching.php';
 require __DIR__.'/approvals.php';
 require __DIR__.'/student.php';
+require __DIR__.'/reports.php';

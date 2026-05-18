@@ -51,4 +51,10 @@ class Result extends Model
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
+
+    /** Pass = anything that earns credit points (grade ≠ F). */
+    public function isPass(): bool
+    {
+        return $this->grade !== 'F';
+    }
 }

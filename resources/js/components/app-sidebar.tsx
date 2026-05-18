@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     Bell,
     BookOpen,
     BookText,
@@ -48,6 +49,7 @@ const adminNavItems: NavItem[] = [
     { title: 'Unit Offerings', href: '/admin/unit-offerings', icon: BookOpen },
     { title: 'Enrollments', href: '/admin/enrollments', icon: ListChecks },
     { title: 'Notifications', href: '/admin/notifications', icon: Bell },
+    { title: 'Reports', href: '/reports', icon: BarChart3 },
 ];
 
 const lecturerNavItems: NavItem[] = [
@@ -62,6 +64,7 @@ const directorNavItems: NavItem[] = [
         href: '/approvals/complaints',
         icon: MessageSquare,
     },
+    { title: 'Reports', href: '/reports', icon: BarChart3 },
 ];
 
 const studentNavItems: NavItem[] = [
