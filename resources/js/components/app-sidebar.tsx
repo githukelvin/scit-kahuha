@@ -9,6 +9,7 @@ import {
     GraduationCap,
     LayoutGrid,
     ListChecks,
+    MessageSquare,
     Shield,
     UserCog,
     Users,
@@ -51,14 +52,21 @@ const adminNavItems: NavItem[] = [
 
 const lecturerNavItems: NavItem[] = [
     { title: 'My Teaching', href: '/teaching', icon: BookOpen },
+    { title: 'Complaints', href: '/teaching/complaints', icon: MessageSquare },
 ];
 
 const directorNavItems: NavItem[] = [
     { title: 'Approvals', href: '/approvals', icon: ClipboardCheck },
+    {
+        title: 'Complaints Audit',
+        href: '/approvals/complaints',
+        icon: MessageSquare,
+    },
 ];
 
 const studentNavItems: NavItem[] = [
     { title: 'My Results', href: '/my/results', icon: GraduationCap },
+    { title: 'My Complaints', href: '/my/complaints', icon: MessageSquare },
 ];
 
 const footerNavItems: NavItem[] = [

@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Events\ComplaintResolved;
 use App\Events\ResultsPublished;
+use App\Models\Complaint;
 use App\Models\Enrollment;
 use App\Models\Mark;
 use App\Models\Programme;
@@ -31,6 +33,59 @@ class DemoDataSeeder extends Seeder
         $this->seedEnrollments($students, $offerings, $programmes);
         $this->seedMarks($offerings);
         $this->seedPublishedResults($offerings);
+        $this->seedComplaints($offerings);
+    }
+
+    /**
+     * Seed a believable lecturer complaints queue: 5 complaints spread
+     * across the published offerings, mixing the four statuses.
+     *
+     * @param  array<int, UnitOffering>  $offerings
+     */
+    private function seedComplaints(array $offerings): void
+    {
+        // Suppress ComplaintResolved fan-out during seeding so resolved/rejected
+        // rows don't queue 2 notification jobs per seed.
+        Event::fake([ComplaintResolved::class]);
+
+        $published = array_values(array_filter(
+            $this->selectDemoOfferings($offerings),
+            fn (UnitOffering $o) => $o->fresh()->status === 'published',
+        ));
+        if ($published === []) {
+            return;
+        }
+
+        $mix = [
+            Complaint::STATUS_OPEN,
+            Complaint::STATUS_OPEN,
+            Complaint::STATUS_IN_REVIEW,
+            Complaint::STATUS_RESOLVED,
+            Complaint::STATUS_REJECTED,
+        ];
+
+        $i = 0;
+        foreach ($mix as $status) {
+            $offering = $published[$i % count($published)];
+            $offering->loadMissing('enrollments.student', 'unit');
+            $enrollment = $offering->enrollments[$i % $offering->enrollments->count()];
+            $row = [
+                'student_id' => $enrollment->student_id,
+                'enrollment_id' => $enrollment->id,
+                'lecturer_id' => $offering->lecturer_id,
+                'subject' => "Concern about {$offering->unit->code} grade",
+                'description' => 'I believe one of my assessment scores was not recorded correctly. Please review the breakdown and confirm.',
+                'status' => $status,
+            ];
+            if (in_array($status, [Complaint::STATUS_RESOLVED, Complaint::STATUS_REJECTED], true)) {
+                $row['resolution'] = $status === Complaint::STATUS_RESOLVED
+                    ? 'I re-checked the records; the score reflects the marked work. Reach out if you would like a meeting to review the script.'
+                    : 'After review the marks are consistent with the rubric. Closing this complaint.';
+                $row['resolved_at'] = now();
+            }
+            Complaint::create($row);
+            $i++;
+        }
     }
 
     /**
