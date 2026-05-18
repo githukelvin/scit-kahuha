@@ -47,6 +47,8 @@ composer dev             # starts artisan serve, vite, queue:listen, log tail (c
 
 - [`INSTALL.md`](INSTALL.md) — local setup, MySQL/SQLite, Mailhog, queue worker.
 - [`CLAUDE.md`](CLAUDE.md) — context for future AI sessions.
+- [`docs/PLAN.md`](docs/PLAN.md) — the implementation plan with §12–§20 sprint close-out summaries.
+- [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) — the master deliverables checklist.
 - [`docs/architecture.md`](docs/architecture.md) — request flow, services, notification pipeline.
 - [`docs/routes.md`](docs/routes.md) — full route catalogue (grouped by role).
 - [`docs/database.md`](docs/database.md) — schema reference + ERD.
@@ -55,6 +57,7 @@ composer dev             # starts artisan serve, vite, queue:listen, log tail (c
 - [`docs/coverage-report.md`](docs/coverage-report.md) — latest Pest coverage snapshot.
 - [`docs/manuals/`](docs/manuals/) — user manuals (one per role).
 - [`docs/diagrams/`](docs/diagrams/) — Mermaid sources for use-case, sequence, ERD, activity.
+- [`docs/report/`](docs/report/) — academic-report Ch 4 + Ch 5 Markdown skeletons.
 - [`docs/screenshots/`](docs/screenshots/) — per-sprint UI captures.
 
 ## Tests

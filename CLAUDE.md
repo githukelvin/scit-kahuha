@@ -6,7 +6,7 @@ This file orients future Claude (or any AI agent) so it can usefully help on thi
 
 - **What**: SCIT Results Management System — diploma project for Kahuha Kelvin Kahuha at TUK SCIT.
 - **Status**: All 8 sprints shipped (Sprints 0–7 functional, Sprint 8 polish + docs + E2E). 175 Pest tests + 1 Playwright spec, all green. `master`/`main` synced to <https://github.com/githukelvin/scit-kahuha>.
-- **Where the spec lives**: `../PLAN.md` and `../DELIVERABLES.md` (one directory up from this repo, in the parent `kahuha/` workspace). The PLAN file contains the full sprint history (§12–§20 close-out summaries).
+- **Where the spec lives**: `docs/PLAN.md` and `docs/DELIVERABLES.md`. The PLAN file contains the full sprint history (§12–§20 close-out summaries). Academic Ch 4 + Ch 5 skeletons are under `docs/report/`.
 
 ## Tech stack
 
