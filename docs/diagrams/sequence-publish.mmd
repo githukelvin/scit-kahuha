@@ -1,0 +1,39 @@
+%% SCIT RMS — publish flow sequence (Sprint 3 + 5)
+sequenceDiagram
+    autonumber
+    actor Lecturer
+    actor Director
+    actor Student
+    participant TC as Lecturer\nMarksController
+    participant DC as DirectorApproval\nController
+    participant RC as ResultComputer
+    participant DB as Database
+    participant E as Event Dispatcher
+    participant Q as Queue (database)
+    participant L as NotifyStudents\nOfResults
+    participant N as ResultsPublished\nNotification
+    participant MAIL as Mailhog
+    participant SMS as LogSmsDriver
+
+    Lecturer->>TC: POST /teaching/{offering}/submit
+    TC->>DB: UPDATE unit_offerings SET status='submitted'
+    TC-->>Lecturer: redirect with toast
+
+    Director->>DC: POST /approvals/{offering}/approve
+    DC->>RC: publish(offering)
+    RC->>DB: BEGIN transaction
+    RC->>DB: UPSERT results (total, grade, credit_points)
+    RC->>DB: UPDATE unit_offerings SET status='published'
+    RC->>DB: COMMIT
+    RC->>E: ResultsPublished::dispatch(offering)
+    DC-->>Director: redirect with toast
+
+    E->>Q: enqueue NotifyStudentsOfResults
+    Q->>L: handle(event)
+    loop per enrollment
+        L->>N: new ResultsPublishedNotification(offering)
+        L->>Student: $user->notify(notification)
+        Student->>DB: INSERT notifications row (database channel)
+        Student->>MAIL: send mail (SMTP localhost:1025)
+        Student->>SMS: send SMS (LogSmsDriver writes to laravel.log)
+    end

@@ -33,7 +33,45 @@ class DemoDataSeeder extends Seeder
         $this->seedEnrollments($students, $offerings, $programmes);
         $this->seedMarks($offerings);
         $this->seedPublishedResults($offerings);
+        $this->seedSubmittedOfferings($offerings);
         $this->seedComplaints($offerings);
+    }
+
+    /**
+     * Seed a second offering per programme with full marks and status='submitted'
+     * so the director has something fresh to approve in the demo + E2E flow,
+     * without disturbing the published-results pair the rest of the seed uses.
+     *
+     * @param  array<int, UnitOffering>  $offerings
+     */
+    private function seedSubmittedOfferings(array $offerings): void
+    {
+        $publishedIds = collect($this->selectDemoOfferings($offerings))->pluck('id')->all();
+
+        $byProgramme = [];
+        foreach ($offerings as $offering) {
+            if (in_array($offering->id, $publishedIds, true)) {
+                continue;
+            }
+            $code = $offering->unit->programme->code;
+            $byProgramme[$code] ??= $offering;
+        }
+
+        foreach ($byProgramme as $offering) {
+            $offering->loadMissing('enrollments');
+            foreach ($offering->enrollments as $enrollment) {
+                foreach (Mark::ASSESSMENTS as $type => $max) {
+                    Mark::create([
+                        'enrollment_id' => $enrollment->id,
+                        'assessment_type' => $type,
+                        'score' => round(mt_rand(0, $max * 100) / 100, 2),
+                        'max_score' => $max,
+                        'entered_by' => $offering->lecturer_id,
+                    ]);
+                }
+            }
+            $offering->update(['status' => 'submitted']);
+        }
     }
 
     /**

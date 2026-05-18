@@ -1,0 +1,53 @@
+%% SCIT RMS — use-case diagram per role
+graph LR
+    Admin((Admin))
+    Director((Director))
+    Lecturer((Lecturer))
+    Student((Student))
+
+    subgraph Master_Data["Master data"]
+        UC1[Manage programmes]
+        UC2[Manage semesters]
+        UC3[Manage units]
+        UC4[Manage users]
+        UC5[Manage students]
+        UC6[Manage unit offerings]
+        UC7[Manage enrollments]
+    end
+
+    subgraph Marks["Marks workflow"]
+        UC8[Enter marks]
+        UC9[Import marks CSV]
+        UC10[Submit for approval]
+        UC11[Approve & publish]
+        UC12[Reject with reason]
+    end
+
+    subgraph Results["Results & PDF"]
+        UC13[View own results]
+        UC14[Download PDF transcript]
+    end
+
+    subgraph Complaints["Complaints"]
+        UC15[Raise complaint]
+        UC16[Resolve complaint]
+        UC17[Audit complaints]
+    end
+
+    subgraph Reports["Reports & audit"]
+        UC18[View reports dashboard]
+        UC19[Export reports xlsx]
+        UC20[Audit notifications]
+    end
+
+    Admin --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7
+    Admin --> UC18 & UC19 & UC20
+
+    Lecturer --> UC8 & UC9 & UC10
+    Lecturer --> UC16
+
+    Director --> UC11 & UC12
+    Director --> UC17 & UC18 & UC19
+
+    Student --> UC13 & UC14
+    Student --> UC15

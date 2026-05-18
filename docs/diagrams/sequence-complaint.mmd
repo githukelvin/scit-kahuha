@@ -1,0 +1,35 @@
+%% SCIT RMS — complaint resolution flow (Sprint 6)
+sequenceDiagram
+    autonumber
+    actor Student
+    actor Lecturer
+    participant SC as Student\nComplaintsController
+    participant LC as Lecturer\nComplaintsController
+    participant DB as Database
+    participant E as Event Dispatcher
+    participant Q as Queue
+    participant Lst as NotifyStudentOf\nComplaintResolution
+    participant N as ComplaintResolved\nNotification
+    participant MAIL as Mailhog
+    participant SMS as LogSmsDriver
+
+    Student->>SC: POST /my/complaints (subject, description, enrollment_id)
+    SC->>DB: INSERT complaints (status='open', lecturer_id denormalized)
+    SC-->>Student: redirect /my/complaints with success toast
+
+    Lecturer->>LC: GET /teaching/complaints/{id}
+    LC->>DB: UPDATE complaints SET status='in_review' (only if was 'open')
+    LC-->>Lecturer: render detail page with marks read-only
+
+    Lecturer->>LC: PATCH /teaching/complaints/{id} (status, resolution)
+    LC->>DB: UPDATE complaints SET status='resolved'|'rejected', resolution, resolved_at
+    LC->>E: ComplaintResolved::dispatch(complaint)
+    LC-->>Lecturer: redirect /teaching/complaints with toast
+
+    E->>Q: enqueue NotifyStudentOfComplaintResolution
+    Q->>Lst: handle(event)
+    Lst->>N: new ComplaintResolvedNotification(complaint)
+    Lst->>Student: $user->notify(notification)
+    Student->>DB: INSERT notifications row
+    Student->>MAIL: subject "Complaint update — {unit_code}"
+    Student->>SMS: "SCIT RMS: Your complaint on {unit_code} has been {status}..."

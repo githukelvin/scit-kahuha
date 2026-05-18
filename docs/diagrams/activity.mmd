@@ -1,0 +1,31 @@
+%% SCIT RMS — mark-to-publish activity diagram
+flowchart TD
+    A([Lecturer logged in]) --> B[/Teaching index/]
+    B --> C{Pick offering}
+    C -->|status open| D[Enter marks row by row]
+    D --> E{Import CSV?}
+    E -->|yes| F[Upload csv/xlsx]
+    F --> D
+    E -->|no| G{Marks complete?}
+    G -->|no| D
+    G -->|yes| H[Click Submit for approval]
+    H --> I[(unit_offerings.status = submitted)]
+    I --> J([Director notified via queue])
+
+    J --> K[Director opens /approvals]
+    K --> L{Review marks}
+    L -->|looks wrong| M[Click Reject + reason]
+    M --> N[(status = open, rejection_reason set)]
+    N --> D
+    L -->|looks good| O[Click Approve & publish]
+    O --> P[ResultComputer.publish in transaction]
+    P --> Q[(results upserted, status = published)]
+    Q --> R[Dispatch ResultsPublished event]
+    R --> S[NotifyStudentsOfResults queued]
+    S --> T[Per enrollment]
+    T --> U[Send mail via Mailhog]
+    T --> V[Send SMS via log driver]
+    T --> W[Insert notifications row]
+    U --> X([Student sees /my/results updated])
+    V --> X
+    W --> X

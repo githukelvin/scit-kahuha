@@ -1,0 +1,108 @@
+%% SCIT RMS — full entity-relationship diagram
+erDiagram
+    users ||--o| students : "has profile"
+    users ||--o{ unit_offerings : "teaches"
+    users ||--o{ complaints : "assigned lecturer"
+    users ||--o{ results : "approved_by"
+    users ||--o{ marks : "entered_by"
+    programmes ||--o{ students : "enrolled in"
+    programmes ||--o{ units : "owns"
+    semesters ||--o{ unit_offerings : "scheduled"
+    units ||--o{ unit_offerings : "instantiated"
+    unit_offerings ||--o{ enrollments : "has"
+    students ||--o{ enrollments : "registers"
+    enrollments ||--o{ marks : "scored"
+    enrollments ||--o| results : "produces"
+    enrollments ||--o{ complaints : "subject of"
+    students ||--o{ complaints : "raised by"
+    users ||--o{ notifications : "notifiable"
+
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string phone
+        string password
+        datetime email_verified_at
+    }
+    students {
+        bigint id PK
+        bigint user_id FK
+        bigint programme_id FK
+        string reg_no UK
+        tinyint current_semester
+        smallint year_admitted
+    }
+    programmes {
+        bigint id PK
+        string code UK
+        string name
+        string type
+        tinyint duration_semesters
+    }
+    semesters {
+        bigint id PK
+        string name
+        string academic_year
+        date start_date
+        date end_date
+        boolean is_active
+    }
+    units {
+        bigint id PK
+        bigint programme_id FK
+        string code UK
+        string name
+        tinyint credit_hours
+    }
+    unit_offerings {
+        bigint id PK
+        bigint unit_id FK
+        bigint semester_id FK
+        bigint lecturer_id FK
+        string status
+        string rejection_reason
+    }
+    enrollments {
+        bigint id PK
+        bigint student_id FK
+        bigint unit_offering_id FK
+        string status
+    }
+    marks {
+        bigint id PK
+        bigint enrollment_id FK
+        string assessment_type
+        decimal score
+        decimal max_score
+        bigint entered_by FK
+    }
+    results {
+        bigint id PK
+        bigint enrollment_id FK
+        decimal total_score
+        char grade
+        decimal credit_points
+        string status
+        bigint approved_by FK
+        datetime published_at
+    }
+    complaints {
+        bigint id PK
+        bigint student_id FK
+        bigint enrollment_id FK
+        bigint lecturer_id FK
+        string subject
+        text description
+        string status
+        text resolution
+        datetime resolved_at
+    }
+    notifications {
+        uuid id PK
+        string type
+        string notifiable_type
+        bigint notifiable_id
+        text data
+        datetime read_at
+    }
