@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Events\ResultsPublished;
-use App\Listeners\NotifyStudentsOfResults;
 use App\Services\Sms\AfricasTalkingSmsDriver;
 use App\Services\Sms\LogSmsDriver;
 use App\Services\Sms\SmsDriver;
@@ -11,7 +9,6 @@ use App\Services\Sms\SmsManager;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -45,7 +42,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        Event::listen(ResultsPublished::class, NotifyStudentsOfResults::class);
+        // ResultsPublished → NotifyStudentsOfResults is wired via Laravel
+        // event auto-discovery from the listener's typehinted handle().
     }
 
     /**

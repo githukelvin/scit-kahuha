@@ -178,4 +178,16 @@ class ResultsPublishedTest extends TestCase
 
         $this->actingAs($student)->get('/admin/notifications')->assertForbidden();
     }
+
+    public function test_dispatched_event_creates_exactly_one_notification_per_enrollment(): void
+    {
+        // Regression: listener must not be double-registered (auto-discovery
+        // + explicit Event::listen used to double-fire). Don't fake the
+        // event — let it flow through the real dispatcher with sync queue.
+        config(['queue.default' => 'sync', 'mail.default' => 'log']);
+        $offering = $this->submittedOffering(4);
+        (new ResultComputer)->publish($offering);
+
+        $this->assertSame(4, \DB::table('notifications')->count());
+    }
 }
